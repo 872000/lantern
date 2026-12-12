@@ -27,7 +27,20 @@ def compute_pagerank(db="lantern.db", damping=0.85, tol=1e-6, max_iter=100):
 
     Returns ``{doc_id: score}`` with scores summing to 1. Also persists
     the scores into ``docs.pagerank``.
+
+    Raises ``ValueError`` for parameters outside their meaningful range:
+    ``damping`` must lie in [0, 1], ``tol`` must be positive, and
+    ``max_iter`` must be at least 1. Without this check a damping above
+    1 (or a non-positive tolerance) silently produces scores that are
+    not a probability distribution.
     """
+    if not 0.0 <= damping <= 1.0:
+        raise ValueError(f"damping must be in [0, 1], got {damping!r}")
+    if tol <= 0:
+        raise ValueError(f"tol must be positive, got {tol!r}")
+    if max_iter < 1:
+        raise ValueError(f"max_iter must be at least 1, got {max_iter!r}")
+
     import numpy as np
 
     db = _resolve(db)

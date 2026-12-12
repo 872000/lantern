@@ -246,6 +246,18 @@ class TestPageRank:
         r_new = 0.85 * (A @ r) + 0.15 / n
         assert np.abs(r_new - r).sum() < 1e-6
 
+    @pytest.mark.parametrize("kwargs", [
+        {"damping": -0.1},
+        {"damping": 1.5},
+        {"tol": 0},
+        {"tol": -1e-6},
+        {"max_iter": 0},
+    ])
+    def test_invalid_parameters_raise(self, tmp_path, kwargs):
+        db = self._cycle_db(tmp_path)
+        with pytest.raises(ValueError):
+            compute_pagerank(db=db, **kwargs)
+
     def test_scores_persisted_to_docs_table(self, tmp_path, pagerank_pages):
         db = build_db(tmp_path, pagerank_pages, run_pr=False)
         compute_pagerank(db=db)
